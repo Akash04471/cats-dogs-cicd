@@ -83,13 +83,17 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Configure kubectl
-        if: ${{ secrets.KUBECONFIG != '' }}
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG }}
+        if: ${{ env.KUBECONFIG_B64 != '' }}
         run: |
           mkdir -p $HOME/.kube
-          echo "${{ secrets.KUBECONFIG }}" | base64 -d > $HOME/.kube/config
+          echo "$KUBECONFIG_B64" | base64 -d > $HOME/.kube/config
 
       - name: Deploy updated image to Kubernetes
-        if: ${{ secrets.KUBECONFIG != '' }}
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG }}
+        if: ${{ env.KUBECONFIG_B64 != '' }}
         run: |
           kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml
           kubectl set image deployment/cats-dogs-app cats-dogs-container=${{ secrets.DOCKERHUB_USERNAME }}/cats-dogs-app:${{ github.sha }}
