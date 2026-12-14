@@ -77,23 +77,12 @@ jobs:
     name: Deploy to Kubernetes
     needs: publish
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Configure kubectl
-        env:
-          KUBECONFIG_B64: ${{ secrets.KUBECONFIG }}
-        if: ${{ env.KUBECONFIG_B64 != '' }}
-        run: |
-          mkdir -p $HOME/.kube
-          echo "$KUBECONFIG_B64" | base64 -d > $HOME/.kube/config
-
       - name: Deploy updated image to Kubernetes
-        env:
-          KUBECONFIG_B64: ${{ secrets.KUBECONFIG }}
-        if: ${{ env.KUBECONFIG_B64 != '' }}
         run: |
           kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml
           kubectl set image deployment/cats-dogs-app cats-dogs-container=${{ secrets.DOCKERHUB_USERNAME }}/cats-dogs-app:${{ github.sha }}
