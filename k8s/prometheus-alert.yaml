@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cats-dogs-alerts
+  labels:
+    release: prometheus
+spec:
+  groups:
+    - name: cats-dogs.rules
+      rules:
+        - alert: CatsDogsAppDown
+          expr: up{job="cats-dogs-service"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Cats vs Dogs application is down"
+            description: "The cats-dogs-app pod or endpoint has been unreachable for more than 1 minute."
+        - alert: CatsDogsHighRestartRate
+          expr: increase(kube_pod_container_status_restarts_total{pod=~"cats-dogs-app.*"}[15m]) > 2
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Cats vs Dogs pod restarting frequently"
+            description: "Pod {{ $labels.pod }} restarted more than 2 times in 15 minutes."
+
